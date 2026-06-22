@@ -1573,7 +1573,7 @@ async def check_expired_slots():
             await dm_user(
                 user,
                 f"{CONFIG['EMOJIS']['cancel/cross']} Slot Expired",
-                "Your slot on **Nova Slots** has expired and has been deleted. Contact staff to renew.",
+                "Your slot has expired and has been deleted. Contact staff to renew.",
                 discord.Color.dark_gray()
             )
 
