@@ -281,8 +281,8 @@ A Flask app runs in a daemon thread alongside the bot on **`http://0.0.0.0:25571
 
 #### 1. Clone & install
 ```bash
-git clone https://github.com/iamirtasam/discord-slot-manager-bot.git
-cd discord-slot-manager-bot
+git clone https://github.com/iamirtasam/discord-slots-bot.git
+cd discord-slots-bot
 pip install -r requirements.txt
 ```
 
