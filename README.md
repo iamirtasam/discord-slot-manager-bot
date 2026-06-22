@@ -141,16 +141,16 @@ stateDiagram-v2
 
 ```mermaid
 flowchart LR
-    M[Message in slot] --> O{Author owns<br/>this slot?}
-    O -->|No| X[Ignore]
-    O -->|Yes| H{Slot held?}
-    H -->|Yes| D[Delete message]
-    H -->|No| P{Contains<br/>@everyone / @here?}
-    P -->|No| K[Allow]
-    P -->|Yes| INC[Increment counter]
-    INC --> L{Over plan limit?}
+    M["Message in slot"] --> O{"Author owns this slot?"}
+    O -->|No| X["Ignore"]
+    O -->|Yes| H{"Slot held?"}
+    H -->|Yes| D["Delete message"]
+    H -->|No| P{"Contains @everyone or @here?"}
+    P -->|No| K["Allow"]
+    P -->|Yes| INC["Increment counter"]
+    INC --> L{"Over plan limit?"}
     L -->|No| K
-    L -->|Yes| REV[Auto-revoke slot<br/>strip perms + roles<br/>move to revoked]
+    L -->|Yes| REV["Auto-revoke slot — strip perms and roles, move to revoked"]
 ```
 
 <br/>
