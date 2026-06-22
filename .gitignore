@@ -1,0 +1,24 @@
+# ─── Secrets & live config ───────────────────────────────
+config.json
+
+# ─── Runtime data (real user IDs, recovery keys, warnings) ─
+data/
+warns.json
+transcripts/
+
+# ─── Python ──────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.env
+*.log
+
+# ─── OS / editor / tooling ───────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.claude/

@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Discord Bot Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --accent-color: #f093fb;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-bg: #1a1a2e;
+            --card-bg: rgba(255, 255, 255, 0.1);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.8);
+            --border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid var(--border-color);
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar.collapsed {
+            transform: translateX(-200px);
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-nav {
+            padding: 20px 0;
+        }
+
+        .nav-item {
+            display: block;
+            padding: 12px 20px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: var(--card-bg);
+            color: var(--text-primary);
+            border-left-color: var(--accent-color);
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+            transition: margin-left 0.3s ease;
+        }
+
+        .main-content.expanded {
+            margin-left: 50px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            border: 1px solid var(--border-color);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin: 0;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--card-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            background: linear-gradient(45deg, var(--accent-color), var(--primary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        .content-section {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .table th,
+        .table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table th {
+            background: rgba(255, 255, 255, 0.1);
+            font-weight: 600;
+            color: var(--text-primary);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .table td {
+            color: var(--text-secondary);
+        }
+
+        .table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+        }
+
+        .plan-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .plan-elite {
+            background: linear-gradient(45deg, #8B5CF6, #A855F7);
+            color: white;
+        }
+
+        .plan-standard {
+            background: linear-gradient(45deg, #10B981, #059669);
+            color: white;
+        }
+
+        .plan-trial {
+            background: linear-gradient(45deg, #F59E0B, #D97706);
+            color: white;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-online {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .status-offline {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .status-held {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .status-active {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 20px 0;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+
+        .error {
+            text-align: center;
+            padding: 40px;
+            color: var(--danger-color);
+            font-size: 1.2rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: var(--dark-bg);
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            border: 1px solid var(--border-color);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .close {
+            color: var(--text-secondary);
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .close:hover {
+            color: var(--text-primary);
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--card-bg);
+            color: var(--text-primary);
+            font-size: 1rem;
+            margin-bottom: 20px;
+        }
+
+        .search-box::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            border-bottom-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .refresh-info {
+            text-align: center;
+            margin-top: 30px;
+            opacity: 0.7;
+            font-size: 0.9rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            transition: width 0.3s ease;
+        }
+
+        .toggle-sidebar {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 8px;
+            padding: 10px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .grid-2,
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .table {
+                font-size: 0.9rem;
+            }
+            
+            .table th,
+            .table td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="toggle-sidebar" onclick="toggleSidebar()">☰</button>
+    
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>Dashboard</h2>
+            <p>Control Panel</p>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" onclick="showSection('overview')">📊 Overview</a>
+            <a href="#" class="nav-item" onclick="showSection('slots')">🎯 Slot Management</a>
+            <a href="#" class="nav-item" onclick="showSection('users')">👥 User Management</a>
+            <a href="#" class="nav-item" onclick="showSection('analytics')">📈 Analytics</a>
+            <a href="#" class="nav-item" onclick="showSection('moderation')">⚖️ Moderation</a>
+            <a href="#" class="nav-item" onclick="showSection('system')">⚙️ System Info</a>
+            <a href="#" class="nav-item" onclick="showSection('logs')">📋 Activity Logs</a>
+        </nav>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        <div class="header">
+            <div>
+                <h1 id="pageTitle">Dashboard Overview</h1>
+                <p id="pageSubtitle">Real-time monitoring and management</p>
+            </div>
+            <div class="header-controls">
+                <span id="botStatus" class="status-badge status-offline">Offline</span>
+                <button class="btn btn-secondary" onclick="refreshData()">🔄 Refresh</button>
+                <button class="btn btn-primary" onclick="showModal('settingsModal')">⚙️ Settings</button>
+            </div>
+        </div>
+
+        <!-- Overview Section -->
+        <div id="overview-section" class="section-content">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="activeSlots">-</div>
+                    <div class="stat-label">Active Slots</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="revokedSlots">-</div>
+                    <div class="stat-label">Revoked Slots</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="eliteSlots">-</div>
+                    <div class="stat-label">Elite Slots</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="standardSlots">-</div>
+                    <div class="stat-label">Standard Slots</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalUsers">-</div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="botLatency">-</div>
+                    <div class="stat-label">Bot Latency (ms)</div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">📊 Plan Distribution</h2>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="planChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">⚡ Quick Actions</h2>
+                    </div>
+                    <div class="grid-2" style="gap: 15px;">
+                        <button class="btn btn-primary" onclick="showSection('slots')">Manage Slots</button>
+                        <button class="btn btn-primary" onclick="showSection('users')">View Users</button>
+                        <button class="btn btn-secondary" onclick="showSection('analytics')">View Analytics</button>
+                        <button class="btn btn-secondary" onclick="showSection('logs')">Activity Logs</button>
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <h4>Expiring Soon</h4>
+                        <div id="expiringSoon">Loading...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slots Section -->
+        <div id="slots-section" class="section-content" style="display: none;">
+            <div class="content-section">
+                <div class="section-header">
+                    <h2 class="section-title">🎯 Active Slots</h2>
+                    <input type="text" class="search-box" placeholder="Search slots..." id="slotsSearch" onkeyup="filterTable('activeSlotsTable', this.value)">
+                </div>
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Plan</th>
+                                <th>Channel</th>
+                                <th>Pings Used</th>
+                                <th>Status</th>
+                                <th>Expires</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="activeSlotsTable">
+                            <tr>
+                                <td colspan="7" class="loading">Loading active slots...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="content-section">
+                <div class="section-header">
+                    <h2 class="section-title">🚫 Revoked Slots</h2>
+                    <input type="text" class="search-box" placeholder="Search revoked slots..." id="revokedSearch" onkeyup="filterTable('revokedSlotsTable', this.value)">
+                </div>
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Plan</th>
+                                <th>Start Date</th>
+                                <th>Recovery Key</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="revokedSlotsTable">
+                            <tr>
+                                <td colspan="5" class="loading">Loading revoked slots...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users Section -->
+        <div id="users-section" class="section-content" style="display: none;">
+            <div class="content-section">
+                <div class="section-header">
+                    <h2 class="section-title">👥 User Management</h2>
+                    <input type="text" class="search-box" placeholder="Search users..." id="usersSearch" onkeyup="filterTable('usersTable', this.value)">
+                </div>
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Status</th>
+                                <th>Roles</th>
+                                <th>Slot Status</th>
+                                <th>Warnings</th>
+                                <th>Joined</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTable">
+                            <tr>
+                                <td colspan="7" class="loading">Loading users...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Section -->
+        <div id="analytics-section" class="section-content" style="display: none;">
+            <div class="grid-2">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">📈 Slot Creation Trends</h2>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="creationChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">🎯 Ping Usage Analytics</h2>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="pingChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-section">
+                <div class="section-header">
+                    <h2 class="section-title">📊 Key Metrics</h2>
+                </div>
+                <div class="grid-3">
+                    <div class="stat-card">
+                        <div class="stat-number" id="avgLifespan">-</div>
+                        <div class="stat-label">Avg Lifespan (days)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalEveryonePings">-</div>
+                        <div class="stat-label">Total @everyone</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalHerePings">-</div>
+                        <div class="stat-label">Total @here</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Moderation Section -->
+        <div id="moderation-section" class="section-content" style="display: none;">
+            <div class="content-section">
+                <div class="section-header">
+                    <h2 class="section-title">⚠️ Warning System</h2>
+                    <input type="text" class="search-box" placeholder="Search warnings..." id="warningsSearch" onkeyup="filterTable('warningsTable', this.value)">
+                </div>
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Warning Count</th>
+                                <th>Latest Warning</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="warningsTable">
+                            <tr>
+                                <td colspan="4" class="loading">Loading warnings...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Section -->
+        <div id="system-section" class="section-content" style="display: none;">
+            <div class="grid-2">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">🤖 Bot Information</h2>
+                    </div>
+                    <div id="botInfo">
+                        <p><strong>Status:</strong> <span id="botStatusText">Loading...</span></p>
+                        <p><strong>Uptime:</strong> <span id="botUptime">Loading...</span></p>
+                        <p><strong>Latency:</strong> <span id="botLatencyText">Loading...</span></p>
+                        <p><strong>Guilds:</strong> <span id="botGuilds">Loading...</span></p>
+                        <p><strong>Users:</strong> <span id="botUsers">Loading...</span></p>
+                    </div>
+                </div>
+
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">💾 System Resources</h2>
+                    </div>
+                    <div id="systemInfo">
+                        <div>
+                            <p><strong>Memory Usage:</strong></p>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="memoryProgress" style="width: 0%"></div>
+                            </div>
+                            <span id="memoryText">Loading...</span>
+                        </div>
+                        <div style="margin-top: 15px;">
+                            <p><strong>Disk Usage:</strong></p>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="diskProgress" style="width: 0%"></div>
+                            </div>
+                            <span id="diskText">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-section">
+                <div class="section-header">
+                    <h2 class="section-title">📁 File Information</h2>
+                </div>
+                <div class="grid-3">
+                    <div class="stat-card">
+                        <div class="stat-number" id="slotsFileSize">-</div>
+                        <div class="stat-label">slots.json (KB)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="revokedFileSize">-</div>
+                        <div class="stat-label">revoked.json (KB)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="warnsFileSize">-</div>
+                        <div class="stat-label">warns.json (KB)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logs Section -->
+        <div id="logs-section" class="section-content" style="display: none;">
+            <div class="content-section">
+                <div class="section-header">
+                    <h2 class="section-title">📋 Activity Logs</h2>
+                    <div>
+                        <button class="btn btn-secondary" onclick="refreshLogs()">🔄 Refresh</button>
+                        <button class="btn btn-secondary" onclick="exportLogs()">📥 Export</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Action</th>
+                                <th>User</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logsTable">
+                            <tr>
+                                <td colspan="4" class="loading">Loading logs...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="refresh-info">
+            <p>🔄 Dashboard auto-refreshes every 30 seconds</p>
+            <p>Last updated: <span id="lastUpdated">-</span></p>
+        </div>
+    </div>
+
+    <!-- Slot Details Modal -->
+    <div id="slotModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('slotModal')">&times;</span>
+            <h2 id="slotModalTitle">Slot Details</h2>
+            <div id="slotModalContent">
+                Loading...
+            </div>
+        </div>
+    </div>
+
+    <!-- User Details Modal -->
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('userModal')">&times;</span>
+            <h2 id="userModalTitle">User Details</h2>
+            <div id="userModalContent">
+                Loading...
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('settingsModal')">&times;</span>
+            <h2>Dashboard Settings</h2>
+            <div class="tabs">
+                <div class="tab active" onclick="showTab('general')">General</div>
+                <div class="tab" onclick="showTab('appearance')">Appearance</div>
+                <div class="tab" onclick="showTab('notifications')">Notifications</div>
+            </div>
+            <div id="general-tab" class="tab-content active">
+                <p>Auto-refresh interval: <select id="refreshInterval">
+                    <option value="30">30 seconds</option>
+                    <option value="60">1 minute</option>
+                    <option value="300">5 minutes</option>
+                </select></p>
+            </div>
+            <div id="appearance-tab" class="tab-content">
+                <p>Theme: <select id="theme">
+                    <option value="dark">Dark</option>
+                    <option value="light">Light</option>
+                </select></p>
+            </div>
+            <div id="notifications-tab" class="tab-content">
+                <p><label><input type="checkbox" id="desktopNotifications"> Enable desktop notifications</label></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let refreshInterval;
+        let currentSection = 'overview';
+        let charts = {};
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            fetchData();
+            refreshInterval = setInterval(fetchData, 30000);
+        });
+
+        // Navigation functions
+        function showSection(section) {
+            // Hide all sections
+            document.querySelectorAll('.section-content').forEach(el => {
+                el.style.display = 'none';
+            });
+            
+            // Remove active class from nav items
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(section + '-section').style.display = 'block';
+            
+            // Add active class to nav item
+            event.target.classList.add('active');
+            
+            // Update page title
+            const titles = {
+                'overview': 'Dashboard Overview',
+                'slots': 'Slot Management',
+                'users': 'User Management',
+                'analytics': 'Analytics & Reports',
+                'moderation': 'Moderation Tools',
+                'system': 'System Information',
+                'logs': 'Activity Logs'
+            };
+            
+            document.getElementById('pageTitle').textContent = titles[section];
+            currentSection = section;
+            
+            // Load section-specific data
+            loadSectionData(section);
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            
+            if (window.innerWidth <= 768) {
+                sidebar.classList.toggle('show');
+            } else {
+                sidebar.classList.toggle('collapsed');
+                mainContent.classList.toggle('expanded');
+            }
+        }
+
+        // Modal functions
+        function showModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Tab functions
+        function showTab(tabName) {
+            document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName + '-tab').classList.add('active');
+        }
+
+        // Data fetching functions
+        async function fetchData() {
+            try {
+                await Promise.all([
+                    fetchStats(),
+                    fetchBotStatus(),
+                    loadSectionData(currentSection)
+                ]);
+                
+                document.getElementById('lastUpdated').textContent = new Date().toLocaleTimeString();
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            }
+        }
+
+        async function fetchStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const stats = await response.json();
+                
+                document.getElementById('activeSlots').textContent = stats.total_active;
+                document.getElementById('revokedSlots').textContent = stats.total_revoked;
+                document.getElementById('eliteSlots').textContent = stats.plan_counts.elite;
+                document.getElementById('standardSlots').textContent = stats.plan_counts.standard;
+                
+                // Update plan chart
+                updatePlanChart(stats.plan_counts);
+                
+            } catch (error) {
+                console.error('Error fetching stats:', error);
+            }
+        }
+
+        async function fetchBotStatus() {
+            try {
+                const response = await fetch('/api/bot-status');
+                const status = await response.json();
+                
+                const statusElement = document.getElementById('botStatus');
+                const latencyElement = document.getElementById('botLatency');
+                
+                if (status.status === 'online') {
+                    statusElement.textContent = 'Online';
+                    statusElement.className = 'status-badge status-online';
+                    latencyElement.textContent = status.latency;
+                    document.getElementById('totalUsers').textContent = status.user_count;
+                } else {
+                    statusElement.textContent = 'Offline';
+                    statusElement.className = 'status-badge status-offline';
+                    latencyElement.textContent = '-';
+                }
+                
+            } catch (error) {
+                console.error('Error fetching bot status:', error);
+                document.getElementById('botStatus').textContent = 'Error';
+                document.getElementById('botStatus').className = 'status-badge status-offline';
+            }
+        }
+
+        async function loadSectionData(section) {
+            switch(section) {
+                case 'overview':
+                    await loadOverviewData();
+                    break;
+                case 'slots':
+                    await loadSlotsData();
+                    break;
+                case 'users':
+                    await loadUsersData();
+                    break;
+                case 'analytics':
+                    await loadAnalyticsData();
+                    break;
+                case 'moderation':
+                    await loadModerationData();
+                    break;
+                case 'system':
+                    await loadSystemData();
+                    break;
+                case 'logs':
+                    await loadLogsData();
+                    break;
+            }
+        }
+
+        async function loadOverviewData() {
+            try {
+                const analyticsResponse = await fetch('/api/analytics');
+                const analytics = await analyticsResponse.json();
+                
+                const expiringSoon = document.getElementById('expiringSoon');
+                if (analytics.expiring_soon_count > 0) {
+                    expiringSoon.innerHTML = `<span class="status-badge status-held">${analytics.expiring_soon_count} slots expiring in 24h</span>`;
+                } else {
+                    expiringSoon.innerHTML = '<span class="status-badge status-active">No slots expiring soon</span>';
+                }
+                
+            } catch (error) {
+                console.error('Error loading overview data:', error);
+            }
+        }
+
+        async function loadSlotsData() {
+            try {
+                const [slotsResponse, revokedResponse] = await Promise.all([
+                    fetch('/api/slots'),
+                    fetch('/api/revoked-slots')
+                ]);
+                
+                const slots = await slotsResponse.json();
+                const revoked = await revokedResponse.json();
+                
+                updateSlotsTable(slots);
+                updateRevokedSlotsTable(revoked);
+                
+            } catch (error) {
+                console.error('Error loading slots data:', error);
+            }
+        }
+
+        async function loadUsersData() {
+            try {
+                const response = await fetch('/api/users');
+                const users = await response.json();
+                
+                updateUsersTable(users);
+                
+            } catch (error) {
+                console.error('Error loading users data:', error);
+            }
+        }
+
+        async function loadAnalyticsData() {
+            try {
+                const response = await fetch('/api/analytics');
+                const analytics = await response.json();
+                
+                document.getElementById('avgLifespan').textContent = analytics.average_lifespan_days;
+                document.getElementById('totalEveryonePings').textContent = analytics.ping_usage.total_everyone;
+                document.getElementById('totalHerePings').textContent = analytics.ping_usage.total_here;
+                
+                updateCreationChart(analytics.creation_trends);
+                updatePingChart(analytics.ping_usage);
+                
+            } catch (error) {
+                console.error('Error loading analytics data:', error);
+            }
+        }
+
+        async function loadModerationData() {
+            try {
+                const response = await fetch('/api/warnings');
+                const warnings = await response.json();
+                
+                updateWarningsTable(warnings);
+                
+            } catch (error) {
+                console.error('Error loading moderation data:', error);
+            }
+        }
+
+        async function loadSystemData() {
+            try {
+                const [botResponse, systemResponse] = await Promise.all([
+                    fetch('/api/bot-status'),
+                    fetch('/api/system-info')
+                ]);
+                
+                const botStatus = await botResponse.json();
+                const systemInfo = await systemResponse.json();
+                
+                updateBotInfo(botStatus);
+                updateSystemInfo(systemInfo);
+                
+            } catch (error) {
+                console.error('Error loading system data:', error);
+            }
+        }
+
+        async function loadLogsData() {
+            try {
+                const response = await fetch('/api/logs');
+                const logs = await response.json();
+                
+                updateLogsTable(logs);
+                
+            } catch (error) {
+                console.error('Error loading logs data:', error);
+            }
+        }
+
+        // Table update functions
+        function updateSlotsTable(slots) {
+            const table = document.getElementById('activeSlotsTable');
+            
+            if (slots.length === 0) {
+                table.innerHTML = '<tr><td colspan="7" style="text-align: center; opacity: 0.7;">No active slots found</td></tr>';
+                return;
+            }
+            
+            table.innerHTML = slots.map(slot => `
+                <tr onclick="showSlotDetails('${slot.user_id}')">
+                    <td>${slot.username}</td>
+                    <td><span class="plan-badge plan-${slot.plan}">${slot.plan}</span></td>
+                    <td>${slot.channel_name}</td>
+                    <td>@everyone: ${slot.everyone_used} | @here: ${slot.here_used}</td>
+                    <td><span class="status-badge ${slot.held ? 'status-held' : 'status-active'}">${slot.held ? 'HELD' : 'Active'}</span></td>
+                    <td>${slot.end_date}</td>
+                    <td>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); manageSlot('${slot.user_id}')">Manage</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateRevokedSlotsTable(revoked) {
+            const table = document.getElementById('revokedSlotsTable');
+            
+            if (revoked.length === 0) {
+                table.innerHTML = '<tr><td colspan="5" style="text-align: center; opacity: 0.7;">No revoked slots found</td></tr>';
+                return;
+            }
+            
+            table.innerHTML = revoked.map(slot => `
+                <tr onclick="showSlotDetails('${slot.user_id}')">
+                    <td>${slot.username}</td>
+                    <td><span class="plan-badge plan-${slot.plan}">${slot.plan}</span></td>
+                    <td>${slot.start_date}</td>
+                    <td><code>${slot.recovery_key}</code></td>
+                    <td>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); restoreSlot('${slot.user_id}')">Restore</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateUsersTable(users) {
+            const table = document.getElementById('usersTable');
+            
+            if (users.length === 0) {
+                table.innerHTML = '<tr><td colspan="7" style="text-align: center; opacity: 0.7;">No users found</td></tr>';
+                return;
+            }
+            
+            table.innerHTML = users.map(user => `
+                <tr onclick="showUserDetails('${user.user_id}')">
+                    <td>
+                        ${user.avatar_url ? `<img src="${user.avatar_url}" class="user-avatar" alt="Avatar">` : ''}
+                        ${user.username}
+                    </td>
+                    <td><span class="status-badge status-${user.status === 'online' ? 'online' : 'offline'}">${user.status}</span></td>
+                    <td>${user.roles.slice(0, 3).join(', ')}${user.roles.length > 3 ? '...' : ''}</td>
+                    <td>
+                        ${user.has_active_slot ? '<span class="status-badge status-active">Active</span>' : ''}
+                        ${user.has_revoked_slot ? '<span class="status-badge status-held">Revoked</span>' : ''}
+                        ${!user.has_active_slot && !user.has_revoked_slot ? '<span class="status-badge status-offline">None</span>' : ''}
+                    </td>
+                    <td>${user.warning_count}</td>
+                    <td>${user.joined_at ? new Date(user.joined_at).toLocaleDateString() : 'Unknown'}</td>
+                    <td>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); manageUser('${user.user_id}')">Manage</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateWarningsTable(warnings) {
+            const table = document.getElementById('warningsTable');
+            
+            if (warnings.length === 0) {
+                table.innerHTML = '<tr><td colspan="4" style="text-align: center; opacity: 0.7;">No warnings found</td></tr>';
+                return;
+            }
+            
+            table.innerHTML = warnings.map(warning => {
+                const latestWarning = warning.warnings.length > 0 ? 
+                    warning.warnings[warning.warnings.length - 1].reason || 'No reason' : 
+                    'No warnings';
+                return `
+                    <tr onclick="showUserDetails('${warning.user_id}')">
+                        <td>${warning.username}</td>
+                        <td><strong>${warning.warning_count}</strong></td>
+                        <td>${latestWarning}</td>
+                        <td>
+                            <button class="btn btn-secondary" onclick="event.stopPropagation(); manageWarnings('${warning.user_id}')">Manage</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updateLogsTable(logs) {
+            const table = document.getElementById('logsTable');
+            
+            if (logs.length === 0) {
+                table.innerHTML = '<tr><td colspan="4" style="text-align: center; opacity: 0.7;">No logs found</td></tr>';
+                return;
+            }
+            
+            table.innerHTML = logs.map(log => `
+                <tr>
+                    <td>${new Date(log.timestamp).toLocaleString()}</td>
+                    <td>${log.action}</td>
+                    <td>${log.user}</td>
+                    <td>${log.details}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Chart functions
+        function updatePlanChart(planCounts) {
+            const ctx = document.getElementById('planChart');
+            if (!ctx) return;
+            
+            if (charts.planChart) {
+                charts.planChart.destroy();
+            }
+            
+            charts.planChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Elite', 'Standard', 'Trial'],
+                    datasets: [{
+                        data: [planCounts.elite, planCounts.standard, planCounts.trial],
+                        backgroundColor: ['#8B5CF6', '#10B981', '#F59E0B'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#ffffff'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateCreationChart(creationData) {
+            const ctx = document.getElementById('creationChart');
+            if (!ctx) return;
+            
+            if (charts.creationChart) {
+                charts.creationChart.destroy();
+            }
+            
+            const dates = Object.keys(creationData).sort();
+            const values = dates.map(date => creationData[date]);
+            
+            charts.creationChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dates,
+                    datasets: [{
+                        label: 'Slots Created',
+                        data: values,
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#ffffff'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                color: '#ffffff'
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                color: '#ffffff'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updatePingChart(pingUsage) {
+            const ctx = document.getElementById('pingChart');
+            if (!ctx) return;
+            
+            if (charts.pingChart) {
+                charts.pingChart.destroy();
+            }
+            
+            charts.pingChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['@everyone', '@here'],
+                    datasets: [{
+                        label: 'Total Pings',
+                        data: [pingUsage.total_everyone, pingUsage.total_here],
+                        backgroundColor: ['#ef4444', '#f59e0b']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#ffffff'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                color: '#ffffff'
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                color: '#ffffff'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // System info functions
+        function updateBotInfo(botStatus) {
+            document.getElementById('botStatusText').textContent = botStatus.status;
+            document.getElementById('botUptime').textContent = botStatus.uptime || 'Unknown';
+            document.getElementById('botLatencyText').textContent = botStatus.latency ? `${botStatus.latency}ms` : 'Unknown';
+            document.getElementById('botGuilds').textContent = botStatus.guild_count || 'Unknown';
+            document.getElementById('botUsers').textContent = botStatus.user_count || 'Unknown';
+        }
+
+        function updateSystemInfo(systemInfo) {
+            if (systemInfo.error) {
+                document.getElementById('memoryText').textContent = 'Not available';
+                document.getElementById('diskText').textContent = 'Not available';
+                return;
+            }
+            
+            const memoryPercent = systemInfo.memory_usage.percent;
+            const diskPercent = systemInfo.disk_usage.percent;
+            
+            document.getElementById('memoryProgress').style.width = `${memoryPercent}%`;
+            document.getElementById('memoryText').textContent = `${memoryPercent.toFixed(1)}% used`;
+            
+            document.getElementById('diskProgress').style.width = `${diskPercent}%`;
+            document.getElementById('diskText').textContent = `${diskPercent.toFixed(1)}% used`;
+            
+            document.getElementById('slotsFileSize').textContent = Math.round(systemInfo.file_sizes.slots_json / 1024);
+            document.getElementById('revokedFileSize').textContent = Math.round(systemInfo.file_sizes.revoked_json / 1024);
+            document.getElementById('warnsFileSize').textContent = Math.round(systemInfo.file_sizes.warns_json / 1024);
+        }
+
+        // Utility functions
+        function filterTable(tableId, searchTerm) {
+            const table = document.getElementById(tableId);
+            const rows = table.getElementsByTagName('tr');
+            
+            for (let i = 0; i < rows.length; i++) {
+                const row = rows[i];
+                const cells = row.getElementsByTagName('td');
+                let found = false;
+                
+                for (let j = 0; j < cells.length; j++) {
+                    if (cells[j].textContent.toLowerCase().includes(searchTerm.toLowerCase())) {
+                        found = true;
+                        break;
+                    }
+                }
+                
+                row.style.display = found ? '' : 'none';
+            }
+        }
+
+        function refreshData() {
+            fetchData();
+        }
+
+        function refreshLogs() {
+            loadLogsData();
+        }
+
+        function exportLogs() {
+            // Placeholder for log export functionality
+            alert('Log export functionality would be implemented here');
+        }
+
+        // Action functions (placeholders)
+        async function showSlotDetails(userId) {
+            try {
+                const response = await fetch(`/api/slot-details/${userId}`);
+                const slot = await response.json();
+                
+                document.getElementById('slotModalTitle').textContent = `Slot Details - ${slot.username}`;
+                document.getElementById('slotModalContent').innerHTML = `
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div>
+                            <h4>User Information</h4>
+                            <p><strong>Username:</strong> ${slot.username}</p>
+                            <p><strong>User ID:</strong> ${slot.user_id}</p>
+                            <p><strong>Account Created:</strong> ${slot.user_created_at ? new Date(slot.user_created_at).toLocaleDateString() : 'Unknown'}</p>
+                        </div>
+                        <div>
+                            <h4>Slot Information</h4>
+                            <p><strong>Plan:</strong> <span class="plan-badge plan-${slot.plan}">${slot.plan}</span></p>
+                            <p><strong>Channel:</strong> ${slot.channel_name}</p>
+                            <p><strong>Status:</strong> ${slot.is_revoked ? 'Revoked' : (slot.held ? 'Held' : 'Active')}</p>
+                        </div>
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <h4>Dates</h4>
+                        <p><strong>Start Date:</strong> ${slot.start_date}</p>
+                        <p><strong>End Date:</strong> ${slot.end_date}</p>
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <h4>Ping Usage</h4>
+                        <p><strong>@everyone:</strong> ${slot.everyone_used}</p>
+                        <p><strong>@here:</strong> ${slot.here_used}</p>
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <h4>Recovery Key</h4>
+                        <p><code>${slot.recovery_key}</code></p>
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <h4>Warnings (${slot.warning_count})</h4>
+                        ${slot.warnings.length > 0 ? 
+                            slot.warnings.map(w => `<p>• ${w.reason || 'No reason'}</p>`).join('') : 
+                            '<p>No warnings</p>'
+                        }
+                    </div>
+                `;
+                
+                showModal('slotModal');
+            } catch (error) {
+                console.error('Error fetching slot details:', error);
+            }
+        }
+
+        function showUserDetails(userId) {
+            // Placeholder for user details modal
+            alert(`Show details for user ${userId}`);
+        }
+
+        function manageSlot(userId) {
+            // Placeholder for slot management actions
+            alert(`Manage slot for user ${userId}`);
+        }
+
+        function manageUser(userId) {
+            // Placeholder for user management actions
+            alert(`Manage user ${userId}`);
+        }
+
+        function manageWarnings(userId) {
+            // Placeholder for warning management
+            alert(`Manage warnings for user ${userId}`);
+        }
+
+        function restoreSlot(userId) {
+            // Placeholder for slot restoration
+            alert(`Restore slot for user ${userId}`);
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        }
+
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 768) {
+                document.getElementById('sidebar').classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>
+
