@@ -10,7 +10,9 @@
 
 <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white"/>
 <img src="https://img.shields.io/badge/discord.py-latest-5865F2?style=for-the-badge&logo=discord&logoColor=white"/>
+<img src="https://img.shields.io/badge/UI-Components_V2-5865F2?style=for-the-badge&logo=discord&logoColor=white"/>
 <img src="https://img.shields.io/badge/Flask-2.3-000000?style=for-the-badge&logo=flask&logoColor=white"/>
+<img src="https://img.shields.io/badge/Built_fully_with-AI-a78bfa?style=for-the-badge&logo=anthropic&logoColor=white"/>
 <img src="https://img.shields.io/badge/License-MIT-22c55e?style=for-the-badge"/>
 
 <br/><br/>
@@ -28,6 +30,11 @@
 **Slot Bot** is a single-file Discord bot (`slot.py`) that powers a *slot-shop* style server — where members or merchants rent a **private channel** ("slot") for a fixed duration to advertise, with a controlled allowance of `@everyone` / `@here` pings.
 
 The bot handles the entire lifecycle: channel creation, permission scoping, role assignment, ping tracking, automatic expiry, and revocation — and ships with a **Flask web dashboard** for real-time monitoring. On top of that, it bundles a complete **moderation suite** and a set of **crypto / utility** commands.
+
+Every embed and panel is built with Discord's **Components V2** UI system (`LayoutView`, `Container`, `TextDisplay`, `Separator`, interactive buttons & modals) for a clean, modern look — not legacy embeds.
+
+> [!NOTE]
+> This project was **built entirely by AI**. Every line of the bot, the dashboard, and this documentation was generated with AI assistance.
 
 <br/>
 
@@ -243,6 +250,7 @@ A Flask app runs in a daemon thread alongside the bot on **`http://0.0.0.0:25571
 |-------|-------------|
 | **Language** | Python 3.10+ |
 | **Bot framework** | discord.py |
+| **UI system** | Discord Components V2 (`LayoutView`, `Container`, `TextDisplay`, modals) |
 | **Web** | Flask, Flask-CORS, Jinja2 |
 | **Async / HTTP** | aiohttp, requests |
 | **Utilities** | pytz, psutil |
