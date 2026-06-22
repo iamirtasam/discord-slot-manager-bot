@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://api.iconify.design/fluent-emoji-high-contrast/slot-machine.svg?color=%23a78bfa" width="90" alt="logo"/>
+<img src="https://api.iconify.design/lucide/store.svg?color=%23a78bfa" width="84" alt="logo"/>
 
 # Slot Bot
 
