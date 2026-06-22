@@ -2,7 +2,7 @@
 
 <img src="https://api.iconify.design/fluent-emoji-high-contrast/slot-machine.svg?color=%23a78bfa" width="90" alt="logo"/>
 
-# Nova Slots &nbsp;·&nbsp; Discord Slot Manager
+# Slot Bot
 
 ### A full-featured Discord bot for running a rented "slot channel" marketplace — with tiered plans, automated ping enforcement, recovery keys, moderation tooling, and a live web dashboard.
 
@@ -25,7 +25,7 @@
 
 ## <img src="https://api.iconify.design/lucide/info.svg?color=%23a78bfa" width="22" align="center"/> &nbsp;Overview
 
-**Nova Slots** is a single-file Discord bot (`slot.py`) that powers a *slot-shop* style server — where members or merchants rent a **private channel** ("slot") for a fixed duration to advertise, with a controlled allowance of `@everyone` / `@here` pings.
+**Slot Bot** is a single-file Discord bot (`slot.py`) that powers a *slot-shop* style server — where members or merchants rent a **private channel** ("slot") for a fixed duration to advertise, with a controlled allowance of `@everyone` / `@here` pings.
 
 The bot handles the entire lifecycle: channel creation, permission scoping, role assignment, ping tracking, automatic expiry, and revocation — and ships with a **Flask web dashboard** for real-time monitoring. On top of that, it bundles a complete **moderation suite** and a set of **crypto / utility** commands.
 
