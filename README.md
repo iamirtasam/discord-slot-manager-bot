@@ -27,7 +27,7 @@
 
 ## <img src="https://api.iconify.design/lucide/info.svg?color=%23a78bfa" width="22" align="center"/> &nbsp;Overview
 
-**Slot Bot** is a single-file Discord bot (`slot.py`) that powers a *slot-shop* style server — where members or merchants rent a **private channel** ("slot") for a fixed duration to advertise, with a controlled allowance of `@everyone` / `@here` pings.
+**Slot Bot** is a modular Discord bot (a `core/` package + domain `cogs/` + a `web/` dashboard) that powers a *slot-shop* style server — where members or merchants rent a **private channel** ("slot") for a fixed duration to advertise, with a controlled allowance of `@everyone` / `@here` pings.
 
 The bot handles the entire lifecycle: channel creation, permission scoping, role assignment, ping tracking, automatic expiry, and revocation — and ships with a **Flask web dashboard** for real-time monitoring. On top of that, it bundles a complete **moderation suite** and a set of **crypto / utility** commands.
 
@@ -96,10 +96,10 @@ flowchart TD
         A[Admins / Staff]
     end
 
-    subgraph Bot["slot.py  ·  single process"]
-        CMD["Command Handler<br/>(prefix =)"]
-        EVT["on_message<br/>Ping Enforcement"]
-        LOOPS["Background Tasks<br/>expiry · warnings · reset"]
+    subgraph Bot["Slot Bot  ·  single process"]
+        CMD["Command Cogs<br/>(prefix =)"]
+        EVT["Events Cog<br/>Ping Enforcement"]
+        LOOPS["Tasks Cog<br/>expiry · warnings · reset"]
         FLASK["Flask Web Server<br/>:25571 (daemon thread)"]
     end
 
@@ -263,7 +263,26 @@ A Flask app runs in a daemon thread alongside the bot on **`http://0.0.0.0:25571
 
 ```
 .
-├── slot.py                  # Bot + Flask dashboard (all logic)
+├── slot.py                  # Thin entry point — builds the bot, loads cogs, runs
+├── core/                    # Shared infrastructure
+│   ├── config.py            #   config load, constants, ping limits, intents
+│   ├── storage.py           #   JSON load/save + data file paths
+│   ├── console.py           #   banner, ANSI colours, log() helper
+│   ├── checks.py            #   permission check decorators
+│   ├── helpers.py           #   duration parsing, DM sending
+│   ├── embeds.py            #   Components V2 view builders
+│   └── views.py             #   recovery / emoji / LTC modals & views
+├── cogs/                    # Commands grouped by domain (discord.py cogs)
+│   ├── slots_admin.py       #   create, revoke, restore, hold, transfer, …
+│   ├── slots_user.py        #   pings, slotinfo, timeleft, find, nuke
+│   ├── moderation.py        #   warn, mute, kick, purge, lock
+│   ├── utility.py           #   help, whois, calc, botinfo, transcript
+│   ├── crypto.py            #   convert, bal, tx
+│   ├── communication.py     #   dm, dmall, app accept/reject
+│   ├── events.py            #   on_ready / on_message / on_member_join listeners
+│   └── tasks_cog.py         #   expiry, expiry-warnings, daily ping reset loops
+├── web/
+│   └── dashboard.py         # Flask dashboard + REST API (bot injected at runtime)
 ├── config.example.json      # Template config — copy to config.json
 ├── requirements.txt         # Python dependencies
 ├── templates/
